@@ -1,0 +1,617 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hướng dẫn Trực quan: Google Antigravity, MCP CAD & Python</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="layout">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">AG</div>
+        <div>
+          <h1>Antigravity &amp; MCP</h1>
+          <p>Hướng dẫn trực quan + FastAPI</p>
+        </div>
+      </div>
+
+      <div class="progress-box">
+        <div class="progress-header">
+          <span>Tiến độ thực hành</span>
+          <span id="progress-percent">0%</span>
+        </div>
+        <div class="progress-track">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+        <div class="progress-meta">
+          <span id="progress-count">0 / 0 bước</span>
+          <button id="reset-progress" class="link-btn" type="button">Đặt lại</button>
+        </div>
+      </div>
+
+      <nav class="nav" id="main-nav">
+        <button class="nav-btn active" data-tab="overview" type="button">
+          <span>1. Tổng quan &amp; Kiểm tra máy</span>
+          <span class="nav-badge" id="badge-env">Live</span>
+        </button>
+        <button class="nav-btn" data-tab="antigravity" type="button">
+          <span>2. Cài &amp; Dùng Antigravity</span>
+          <span class="nav-badge" data-count-for="antigravity">0/5</span>
+        </button>
+        <button class="nav-btn" data-tab="cad" type="button">
+          <span>3. Chạy MCP CAD &amp; Python</span>
+          <span class="nav-badge" data-count-for="cad">0/4</span>
+        </button>
+        <button class="nav-btn" data-tab="python-apps" type="button">
+          <span>4. Phần mềm khác qua Python</span>
+          <span class="nav-badge" data-count-for="python-apps">0/4</span>
+        </button>
+        <button class="nav-btn" data-tab="config" type="button">
+          <span>5. Tạo MCP Config &amp; Sửa lỗi</span>
+          <span class="nav-badge">Tool</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="server-pill">
+          <span class="dot" id="server-dot"></span>
+          <span id="server-status-text">Đang kết nối FastAPI...</span>
+        </div>
+        <button id="theme-toggle" class="btn btn-secondary btn-sm" type="button">
+          Chuyển giao diện Sáng / Tối
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main">
+      <!-- TAB 1: OVERVIEW & ENV CHECK -->
+      <section class="tab-panel active" id="tab-overview">
+        <div class="topbar">
+          <div>
+            <h2>Tổng quan &amp; Kiểm tra môi trường local</h2>
+            <p>Hiểu luồng hoạt động từ Google Antigravity đến MCP CAD / Phần mềm Windows và kiểm tra máy của bạn ngay lập tức.</p>
+          </div>
+          <button id="btn-refresh-env" class="btn" type="button">Quét lại môi trường</button>
+        </div>
+
+        <div class="card">
+          <h3>Sơ đồ kiến trúc trực quan: Antigravity ↔ MCP ↔ Python ↔ Phần mềm</h3>
+          <p class="card-sub">Mọi lệnh bạn gõ bằng tiếng Việt trong Google Antigravity sẽ đi qua cầu nối <strong>MCP (Model Context Protocol)</strong> tới Python để điều khiển AutoCAD, Excel, Word hoặc bất kỳ phần mềm nào.</p>
+          <div class="diagram-wrap">
+            <svg viewBox="0 0 920 180" width="100%" height="180" role="img" aria-label="Sơ đồ kết nối Antigravity MCP Python">
+              <defs>
+                <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+                </marker>
+              </defs>
+              <!-- Box 1 -->
+              <rect x="12" y="34" width="160" height="110" rx="14" fill="#1e293b" stroke="#38bdf8" stroke-width="2" />
+              <text x="92" y="72" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="700">1. Bạn (Prompt)</text>
+              <text x="92" y="96" text-anchor="middle" fill="#cbd5e1" font-size="11.5">"Vẽ mặt bằng 6x4m</text>
+              <text x="92" y="114" text-anchor="middle" fill="#cbd5e1" font-size="11.5">và xuất bảng Excel"</text>
+
+              <line x1="172" y1="89" x2="216" y2="89" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)" />
+
+              <!-- Box 2 -->
+              <rect x="220" y="34" width="190" height="110" rx="14" fill="#1e293b" stroke="#a78bfa" stroke-width="2" />
+              <text x="315" y="68" text-anchor="middle" fill="#a78bfa" font-size="13" font-weight="700">2. Google Antigravity</text>
+              <text x="315" y="92" text-anchor="middle" fill="#cbd5e1" font-size="11.5">App / IDE / CLI (agy)</text>
+              <text x="315" y="112" text-anchor="middle" fill="#94a3b8" font-size="11">Model Gemini 4 + Agent</text>
+              <text x="315" y="130" text-anchor="middle" fill="#94a3b8" font-size="11">Đọc mcp_config.json</text>
+
+              <line x1="410" y1="89" x2="454" y2="89" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)" />
+              <text x="432" y="78" text-anchor="middle" fill="#38bdf8" font-size="10.5" font-weight="600">MCP</text>
+
+              <!-- Box 3 -->
+              <rect x="458" y="34" width="205" height="110" rx="14" fill="#1e293b" stroke="#34d399" stroke-width="2" />
+              <text x="560" y="68" text-anchor="middle" fill="#34d399" font-size="13" font-weight="700">3. Python MCP Server</text>
+              <text x="560" y="92" text-anchor="middle" fill="#cbd5e1" font-size="11.5">cad-mcp / FastMCP</text>
+              <text x="560" y="112" text-anchor="middle" fill="#94a3b8" font-size="11">ezdxf · pywin32 · openpyxl</text>
+              <text x="560" y="130" text-anchor="middle" fill="#94a3b8" font-size="11">python-docx · COM API</text>
+
+              <line x1="663" y1="89" x2="707" y2="89" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)" />
+
+              <!-- Box 4 -->
+              <rect x="711" y="20" width="196" height="138" rx="14" fill="#1e293b" stroke="#fbbf24" stroke-width="2" />
+              <text x="809" y="50" text-anchor="middle" fill="#fbbf24" font-size="13" font-weight="700">4. Phần mềm đích</text>
+              <text x="809" y="76" text-anchor="middle" fill="#e2e8f0" font-size="11.5">• AutoCAD / ZWCAD / GstarCAD</text>
+              <text x="809" y="98" text-anchor="middle" fill="#e2e8f0" font-size="11.5">• Microsoft Excel / Word</text>
+              <text x="809" y="120" text-anchor="middle" fill="#e2e8f0" font-size="11.5">• File DXF / XLSX / DOCX</text>
+              <text x="809" y="142" text-anchor="middle" fill="#94a3b8" font-size="11">• SAP2000, ETABS, SolidWorks...</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Trạng thái công cụ hệ thống (Chạy trực tiếp qua FastAPI)</h3>
+          <p class="card-sub" id="env-os-summary">Đang quét hệ thống...</p>
+          <div class="env-grid" id="env-tools-grid"></div>
+          <div class="alert" id="mcp-config-status" style="display:none;"></div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:10px;">
+            <div>
+              <h3 style="margin-bottom:4px;">Thư viện Python cho CAD, Office &amp; MCP</h3>
+              <p class="card-sub" style="margin:0;" id="lib-summary">Đang kiểm tra các thư viện đã cài trong môi trường Python hiện tại...</p>
+            </div>
+            <button id="btn-copy-missing" class="btn btn-sm" type="button" style="display:none;">Copy lệnh cài thư viện còn thiếu</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Thư viện</th>
+                  <th>Nhóm</th>
+                  <th>Trạng thái</th>
+                  <th>Công dụng chính</th>
+                  <th>Lệnh cài đặt</th>
+                </tr>
+              </thead>
+              <tbody id="lib-table-body">
+                <tr><td colspan="5">Đang tải...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: GOOGLE ANTIGRAVITY -->
+      <section class="tab-panel" id="tab-antigravity">
+        <div class="topbar">
+          <div>
+            <h2>Cài đặt &amp; Sử dụng Google Antigravity</h2>
+            <p>Lộ trình 5 bước từ cài đặt ban đầu đến làm chủ Agent, Model, Quyền hạn và MCP Servers.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Chọn đúng phiên bản Google Antigravity phù hợp với bạn</h3>
+          <p class="card-sub">Google Antigravity có 3 giao diện chính dùng chung hệ sinh thái Agent &amp; MCP:</p>
+          <div class="grid-3">
+            <div class="surface-card">
+              <h4>Antigravity App <span class="tag ok">Khuyên dùng</span></h4>
+              <p>Ứng dụng Desktop độc lập. Phù hợp nhất để điều khiển MCP CAD, Excel, Word, chạy tác vụ nền và quản lý nhiều hội thoại song song. Hỗ trợ cả tài khoản cá nhân lẫn Google Workspace / Team / PAYG.</p>
+            </div>
+            <div class="surface-card">
+              <h4>Antigravity IDE &amp; Extensions</h4>
+              <p>IDE độc lập (dựa trên VS Code) hoặc cài Extension chính thức cho VS Code, JetBrains, Android Studio... Có Tab Autocomplete, Inline Command (Ctrl+I) và Sidebar Agent để viết code Python nhanh.</p>
+            </div>
+            <div class="surface-card">
+              <h4>Antigravity CLI (<code>agy</code>)</h4>
+              <p>Giao diện dòng lệnh siêu nhẹ trong Terminal/PowerShell. Gõ <code>agy</code> để khởi chạy, hỗ trợ slash command như <code>/usage</code>, <code>/help</code> và file cấu hình <code>~/.gemini/antigravity-cli/settings.json</code>.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Checklist từng bước cài đặt &amp; làm chủ Antigravity</h3>
+          <div class="step-list">
+            <div class="step-card" data-step="ag-1" data-section="antigravity">
+              <input type="checkbox" class="step-check" />
+              <div class="step-body">
+                <div class="step-title">
+                  <span class="tag">Bước 1</span>
+                  <span class="step-title-text">Cài đặt và đăng nhập tài khoản Google</span>
+                </div>
+                <p>Tải <strong>Antigravity App</strong> (hoặc IDE / Extension) từ trang chủ <code>antigravity.google</code>. Mở ứng dụng và đăng nhập bằng tài khoản Google cá nhân (Free / AI Pro / AI Ultra) hoặc tài khoản Google Workspace / Team / Pay-As-You-Go.</p>
+              </div>
+            </div>
+
+            <div class="step-card" data-step="ag-2" data-section="antigravity">
+              <input type="checkbox" class="step-check" />
+              <div class="step-body">
+                <div class="step-title">
+                  <span class="tag">Bước 2</span>
+                  <span class="step-title-text">Chọn Model và mức độ suy luận (Thinking Level)</span>
+                </div>
+                <p>Vào <strong>Settings → Model Selection</strong> (hoặc chọn trực tiếp ở khung chat):</p>
+                <ul>
+                  <li><strong>Gemini 4 Hydrogen:</strong> Nhanh, mặc định cho mọi gói (kể cả Free), phù hợp thao tác cơ bản.</li>
+                  <li><strong>Gemini 4 Carbon / Neon:</strong> Suy luận sâu cho bài toán kỹ thuật, viết code Python/CAD phức tạp (có các mức Low / Medium / High).</li>
+                  <li><strong>Orchestrator:</strong> Kết hợp model lập kế hoạch mạnh với model thực thi nhanh.</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="step-card" data-step="ag-3" data-section="antigravity">
+              <input type="checkbox" class="step-check" />
+              <div class="step-body">
+                <div class="step-title">
+                  <span class="tag">Bước 3</span>
+                  <span class="step-title-text">Cấu hình Quyền &amp; Terminal Sandbox an toàn</span>
+                </div>
+                <p>Mở <strong>Settings</strong> ở thanh bên trái để kiểm tra:</p>
+                <ul>
+                  <li><strong>Tool Execution Policy:</strong> Chọn <code>proceed-in-sandbox</code> (tự chạy lệnh an toàn trong sandbox) hoặc <code>request-review</code> (hỏi xác nhận trước khi chạy lệnh).</li>
+                  <li><strong>Project-Level Settings:</strong> Mỗi dự án có thể đặt quyền riêng về truy cập file ngoài workspace và internet.</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="step-card" data-step="ag-4" data-section="antigravity">
+              <input type="checkbox" class="step-check" />
+              <div class="step-body">
+                <div class="step-title">
+                  <span class="tag">Bước 4</span>
+                  <span class="step-title-text">Sử dụng @ Mentions, / Slash Commands và Artifacts</span>
+                </div>
+                <ul>
+                  <li>Gõ <code>@</code> trong khung chat để đính kèm nhanh file, thư mục, hội thoại cũ hoặc MCP Server cụ thể.</li>
+                  <li>Gõ <code>/</code> để gọi nhanh lệnh như <code>/plan</code> (lập kế hoạch trước khi code), <code>/browser</code> (tương tác web), <code>/schedule</code> (hẹn lịch chạy tự động).</li>
+                  <li>Kéo thả trực tiếp ảnh bản vẽ hoặc file vào khung chat để Agent phân tích.</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="step-card" data-step="ag-5" data-section="antigravity">
+              <input type="checkbox" class="step-check" />
+              <div class="step-body">
+                <div class="step-title">
+                  <span class="tag">Bước 5</span>
+                  <span class="step-title-text">Mở mục Plugins → Installed để quản lý MCP Servers &amp; Skills</span>
+                </div>
+                <p>Ở thanh bên trái Antigravity App, vào <strong>Plugins → Installed</strong> để bật/tắt <strong>MCP Servers</strong>, <strong>Skills &amp; Rules</strong>. Nếu bạn chỉnh trực tiếp file <code>mcp_config.json</code>, hãy làm mới hoặc khởi động lại Antigravity App để nạp server mới.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: MCP CAD & PYTHON CAD -->
+      <section class="tab-panel" id="tab-cad">
+        <div class="topbar">
+          <div>
+            <h2>Chạy MCP CAD &amp; Điều khiển CAD bằng Python</h2>
+            <p>Kết nối AutoCAD / ZWCAD / GstarCAD với Google Antigravity qua <code>cad-mcp</code> và tự viết script Python với <code>ezdxf</code> / <code>pywin32</code>.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Cách hoạt động &amp; Lưu ý thực tế khi dùng <code>cad-mcp</code></h3>
+          <div class="grid-2">
+            <div class="surface-card">
+              <h4>Các nhóm lệnh chính của <code>cad-mcp</code></h4>
+              <p>• <strong>Vẽ hình:</strong> <code>draw_line</code>, <code>draw_circle</code>, <code>draw_polyline</code>, <code>draw_rectangle</code>, <code>draw_arc</code>, <code>draw_text</code>, <code>draw_hatch</code><br/>
+                 • <strong>Quản lý &amp; Sửa:</strong> <code>create_layer</code>, <code>move_entity</code>, <code>copy_entity</code>, <code>rotate_entity</code>, <code>offset_entity</code>, <code>add_dimension</code><br/>
+                 • <strong>Kiểm tra &amp; Lệnh trực tiếp:</strong> <code>list_entities</code>, <code>screenshot</code>, <code>send_command</code> (gửi thẳng lệnh dòng lệnh CAD!)</p>
+            </div>
+            <div class="surface-card">
+              <h4>4 Mẹo vàng để không bị lỗi khi chạy CAD MCP</h4>
+              <p>1. <strong>Lần gọi đầu tiên:</strong> Nếu CAD chưa mở, server tự khởi động CAD (mất khoảng ~20 giây), đừng vội tắt.<br/>
+                 2. <strong>Entity Handles:</strong> Mỗi đối tượng vẽ ra đều trả về <code>entity_handles</code> để chỉnh sửa/di chuyển chính xác về sau.<br/>
+                 3. <strong>Màu sắc:</strong> Dùng mã màu ACI (1–256) hoặc để trống để giữ theo Layer (<code>ByLayer</code>).<br/>
+                 4. <strong>Xác nhận trực quan:</strong> Luôn bảo Agent gọi <code>screenshot</code> sau khi vẽ để kiểm tra hình dáng bản vẽ.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Checklist thực hành MCP CAD &amp; Python CAD</h3>
+          <div class="step-list">
+            <div class="step-card" data-step="cad-1" data-section="cad">
+              <input type="checkbox" class="step-check" />
+              <div class="step-body">
+                <div class="step-title">
+                  <span class="tag">Bước 1</span>
+                  <span class="step-title-text">Cài đặt thư viện Python nền tảng cho CAD</span>
+                </div>
+                <p>Mở PowerShell và cài bộ 3 thư viện CAD phổ biến nhất:</p>
+                <div class="code-block">
+                  <div class="code-header"><span>PowerShell</span><button class="copy-btn" data-copy>Copy</button></div>
+                  <pre>pip install ezdxf pywin32 pyautocad mcp fastmcp</pre>
+                </div>
+              </div>
+            </div>
+
+            <div class="step-card" data-step="cad-2" data-section="cad">
+              <input type="checkbox" class="step-check" />
+              <div class="step-body">
+                <div class="step-title">
+                  <span class="tag">Bước 2</span>
+                  <span class="step-title-text">Khai báo <code>cad-mcp</code> trong <code>mcp_config.json</code></span>
+                </div>
+                <p>Mở Tab <strong>5. Tạo MCP Config</strong> để sinh tự động, hoặc thêm đoạn sau vào <code>C:\Users\&lt;TenBan&gt;\.gemini\antigravity\mcp_config.json</code> rồi khởi động lại Antigravity:</p>
+                <div class="code-block">
+                  <div class="code-header"><span>mcp_config.json</span><button class="copy-btn" data-copy>Copy</button></div>
+                  <pre>{
+  "mcpServers": {
+    "cad-mcp": {
+      "command": "python",
+      "args": ["C:\\mcp\\cad-mcp\\server.py"],
+      "env": { "PYTHONIOENCODING": "utf-8" }
+    }
+  }
+}</pre>
+                </div>
+              </div>
+            </div>
+
+            <div class="step-card" data-step="cad-3" data-section="cad">
+              <input type="checkbox" class="step-check" />
+              <div class="step-body">
+                <div class="step-title">
+                  <span class="tag">Bước 3</span>
+                  <span class="step-title-text">Ra lệnh vẽ bản vẽ đầu tiên trên Google Antigravity</span>
+                </div>
+                <p>Copy câu lệnh mẫu này dán vào khung chat của Antigravity (khi <code>cad-mcp</code> đã bật):</p>
+                <div class="code-block">
+                  <div class="code-header"><span>Prompt mẫu cho Antigravity</span><button class="copy-btn" data-copy>Copy</button></div>
+                  <pre>Hãy dùng cad-mcp tạo layer "TUONG" màu xanh lá (ACI 3) và layer "KICH_THUOC" màu vàng (ACI 2).
+Sau đó vẽ mặt bằng hình chữ nhật kích thước 6000 x 4000 mm trên layer TUONG,
+thêm kích thước 2 cạnh trên layer KICH_THUOC, rồi chụp screenshot cho tôi kiểm tra.</pre>
+                </div>
+              </div>
+            </div>
+
+            <div class="step-card" data-step="cad-4" data-section="cad">
+              <input type="checkbox" class="step-check" />
+              <div class="step-body">
+                <div class="step-title">
+                  <span class="tag">Bước 4</span>
+                  <span class="step-title-text">Phân biệt 2 cách điều khiển CAD trực tiếp bằng Python</span>
+                </div>
+                <p><strong>Cách A — Dùng <code>ezdxf</code> (Không cần mở AutoCAD, siêu nhanh):</strong> Tạo hoặc sửa hàng trăm file <code>.dxf</code> trong vài giây.</p>
+                <div class="code-block">
+                  <div class="code-header"><span>Python (ezdxf)</span><button class="copy-btn" data-copy>Copy</button></div>
+                  <pre>import ezdxf
+
+doc = ezdxf.new("R2010")
+msp = doc.modelspace()
+doc.layers.add("KHUNG", color=3)
+msp.add_lwpolyline([(0, 0), (600, 0), (600, 400), (0, 400), (0, 0)], dxfattribs={"layer": "KHUNG"})
+msp.add_circle((300, 200), radius=100, dxfattribs={"layer": "KHUNG"})
+doc.saveas("ban_ve_mau.dxf")</pre>
+                </div>
+                <p style="margin-top:12px;"><strong>Cách B — Dùng <code>win32com</code> (Điều khiển trực tiếp cửa sổ AutoCAD đang mở):</strong></p>
+                <div class="code-block">
+                  <div class="code-header"><span>Python (pywin32 / COM API)</span><button class="copy-btn" data-copy>Copy</button></div>
+                  <pre>import win32com.client
+import pythoncom
+
+acad = win32com.client.Dispatch("AutoCAD.Application")
+acad.Visible = True
+doc = acad.ActiveDocument
+msp = doc.ModelSpace
+
+def pt(x, y, z=0.0):
+    return win32com.client.VARIANT(pythoncom.VT_ARRAY | pythoncom.VT_R8, (x, y, z))
+
+msp.AddLine(pt(0, 0), pt(600, 400))
+msp.AddCircle(pt(300, 200), 100)
+acad.ZoomExtents()</pre>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- LIVE DXF TEST -->
+        <div class="card">
+          <h3>Chạy thử Python <code>ezdxf</code> trực tiếp trên máy bạn (Live Test)</h3>
+          <p class="card-sub">Bấm nút bên dưới để backend FastAPI chạy thư viện <code>ezdxf</code> và xuất thử một file bản vẽ <code>.dxf</code> thật vào thư mục <code>output/</code>.</p>
+          <div class="form-grid">
+            <div class="field">
+              <label for="dxf-width">Chiều rộng khung (mm)</label>
+              <input id="dxf-width" type="number" value="600" min="10" />
+            </div>
+            <div class="field">
+              <label for="dxf-height">Chiều cao khung (mm)</label>
+              <input id="dxf-height" type="number" value="400" min="10" />
+            </div>
+          </div>
+          <div class="field" style="margin-bottom:14px;">
+            <label for="dxf-label">Chữ ghi chú trong bản vẽ</label>
+            <input id="dxf-label" type="text" value="ANTIGRAVITY + PYTHON CAD" />
+          </div>
+          <button id="btn-test-dxf" class="btn" type="button">Tạo file DXF mẫu ngay</button>
+          <div id="dxf-result" class="alert" style="display:none;"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: OTHER SOFTWARE VIA PYTHON -->
+      <section class="tab-panel" id="tab-python-apps">
+        <div class="topbar">
+          <div>
+            <h2>Điều khiển các phần mềm khác qua Python &amp; Library</h2>
+            <p>Áp dụng cùng một tư duy để tự động hóa Excel, Word, phần mềm kỹ thuật Windows (COM API) và tự đóng gói thành MCP Server cho Antigravity.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Checklist thực hành Python Automation &amp; FastMCP</h3>
+          <div class="step-list">
+            <div class="step-card" data-step="py-1" data-section="python-apps">
+              <input type="checkbox" class="step-check" />
+              <div class="step-body">
+                <div class="step-title">
+                  <span class="tag ok">Excel</span>
+                  <span class="step-title-text">Tự động tạo &amp; tính toán Excel với <code>openpyxl</code> / <code>xlwings</code></span>
+                </div>
+                <p>Dùng <code>openpyxl</code> khi muốn tạo file <code>.xlsx</code> nhanh ở chế độ nền; dùng <code>xlwings</code> khi muốn sửa trực tiếp file Excel đang mở trên màn hình.</p>
+                <div class="code-block">
+                  <div class="code-header"><span>Python (openpyxl)</span><button class="copy-btn" data-copy>Copy</button></div>
+                  <pre>from openpyxl import Workbook
+
+wb = Workbook()
+ws = wb.active
+ws.title = "ThongKeVatTu"
+ws.append(["Hạng mục", "Số lượng", "Đơn giá", "Thành tiền"])
+ws.append(["Thép D16", 120, 18500, "=B2*C2"])
+ws.append(["Bê tông M300", 45, 1350000, "=B3*C3"])
+ws.append(["TỔNG CỘNG", "", "", "=SUM(D2:D3)"])
+wb.save("thong_ke_vat_tu.xlsx")</pre>
+                </div>
+              </div>
+            </div>
+
+            <div class="step-card" data-step="py-2" data-section="python-apps">
+              <input type="checkbox" class="step-check" />
+              <div class="step-body">
+                <div class="step-title">
+                  <span class="tag">Word</span>
+                  <span class="step-title-text">Xuất báo cáo kỹ thuật Word tự động bằng <code>python-docx</code></span>
+                </div>
+                <p>Tạo thuyết minh, báo cáo nghiệm thu có tiêu đề, bảng số liệu và chèn ảnh chụp từ CAD chỉ trong 1 script:</p>
+                <div class="code-block">
+                  <div class="code-header"><span>Python (python-docx)</span><button class="copy-btn" data-copy>Copy</button></div>
+                  <pre>from docx import Document
+
+doc = Document()
+doc.add_heading("BÁO CÁO TỔNG HỢP KỸ THUẬT", level=1)
+doc.add_paragraph("Tài liệu được tạo tự động bằng Python + Google Antigravity.")
+
+table = doc.add_table(rows=2, cols=2)
+table.rows[0].cells[0].text = "Thông số"
+table.rows[0].cells[1].text = "Giá trị"
+table.rows[1].cells[0].text = "Kích thước khung"
+table.rows[1].cells[1].text = "6000 x 4000 mm"
+
+doc.save("bao_cao_ky_thuat.docx")</pre>
+                </div>
+              </div>
+            </div>
+
+            <div class="step-card" data-step="py-3" data-section="python-apps">
+              <input type="checkbox" class="step-check" />
+              <div class="step-body">
+                <div class="step-title">
+                  <span class="tag warn">Windows COM</span>
+                  <span class="step-title-text">Kết nối mọi phần mềm Windows qua <code>pywin32</code> (COM API)</span>
+                </div>
+                <p>Rất nhiều phần mềm kỹ thuật &amp; văn phòng trên Windows hỗ trợ điều khiển từ xa qua COM (<code>win32com.client.Dispatch</code>):</p>
+                <ul>
+                  <li><strong>AutoCAD / ZWCAD:</strong> <code>AutoCAD.Application</code> / <code>ZWCAD.Application</code></li>
+                  <li><strong>Excel / Word:</strong> <code>Excel.Application</code> / <code>Word.Application</code></li>
+                  <li><strong>SAP2000 / ETABS:</strong> <code>CSI.SAP2000.API.SapObject</code> / <code>CSI.ETABS.API.ETABSObject</code></li>
+                  <li><strong>SolidWorks:</strong> <code>SldWorks.Application</code></li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="step-card" data-step="py-4" data-section="python-apps">
+              <input type="checkbox" class="step-check" />
+              <div class="step-body">
+                <div class="step-title">
+                  <span class="tag accent">FastMCP</span>
+                  <span class="step-title-text">Biến bất kỳ code Python nào thành MCP Server cho Antigravity</span>
+                </div>
+                <p>Chỉ cần ~20 dòng Python với <code>fastmcp</code>, bạn có thể đóng gói thư viện CAD/Excel/ETABS của riêng mình thành tool để Antigravity tự động gọi:</p>
+                <div class="code-block">
+                  <div class="code-header"><span>my_mcp_server.py</span><button class="copy-btn" data-copy>Copy</button></div>
+                  <pre>from mcp.server.fastmcp import FastMCP
+import ezdxf
+
+mcp = FastMCP("MyPythonTools")
+
+@mcp.tool()
+def tao_ban_ve_chu_nhat(width: float, height: float, file_name: str = "output.dxf") -> str:
+    """Tạo file DXF hình chữ nhật kích thước width x height."""
+    doc = ezdxf.new("R2010")
+    msp = doc.modelspace()
+    msp.add_lwpolyline([(0, 0), (width, 0), (width, height), (0, height), (0, 0)])
+    doc.saveas(file_name)
+    return f"Đã tạo xong {file_name} ({width} x {height})"
+
+if __name__ == "__main__":
+    mcp.run(transport="stdio")</pre>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: MCP CONFIG GENERATOR & TROUBLESHOOTING -->
+      <section class="tab-panel" id="tab-config">
+        <div class="topbar">
+          <div>
+            <h2>Trình tạo <code>mcp_config.json</code> &amp; Sửa lỗi thường gặp</h2>
+            <p>Tạo nhanh file cấu hình chuẩn cho Google Antigravity và tra cứu cách xử lý các lỗi phổ biến khi chạy Python/MCP trên Windows.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Trình tạo cấu hình MCP tương tác</h3>
+          <p class="card-sub">Chọn các MCP Server bạn muốn dùng, điền đường dẫn và bấm tạo JSON để copy vào <code>mcp_config.json</code>.</p>
+
+          <div class="check-row">
+            <label><input type="checkbox" id="cfg-cad" checked /> CAD MCP (AutoCAD / ZWCAD)</label>
+            <label><input type="checkbox" id="cfg-excel" checked /> Excel MCP (<code>uvx</code>)</label>
+            <label><input type="checkbox" id="cfg-word" checked /> Word MCP (<code>uvx</code>)</label>
+            <label><input type="checkbox" id="cfg-custom" /> Custom Python FastMCP</label>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="cfg-python">Đường dẫn Python (hoặc để <code>python</code>)</label>
+              <input id="cfg-python" type="text" value="python" />
+            </div>
+            <div class="field">
+              <label for="cfg-cad-script">Đường dẫn file <code>server.py</code> của CAD MCP</label>
+              <input id="cfg-cad-script" type="text" value="C:\mcp\cad-mcp\server.py" />
+            </div>
+            <div class="field">
+              <label for="cfg-custom-name">Tên Custom MCP Server</label>
+              <input id="cfg-custom-name" type="text" value="my-python-tools" />
+            </div>
+            <div class="field">
+              <label for="cfg-custom-script">Đường dẫn file <code>my_mcp_server.py</code></label>
+              <input id="cfg-custom-script" type="text" value="C:\mcp\my_tools\my_mcp_server.py" />
+            </div>
+          </div>
+
+          <button id="btn-gen-mcp" class="btn" type="button">Tạo cấu hình JSON</button>
+
+          <div id="mcp-output-wrap" style="display:none; margin-top:14px;">
+            <p class="card-sub" style="margin-bottom:6px;">Lưu vào đường dẫn: <code id="mcp-target-path"></code></p>
+            <div class="code-block">
+              <div class="code-header"><span>mcp_config.json</span><button class="copy-btn" data-copy>Copy JSON</button></div>
+              <pre id="mcp-json-output"></pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Tra cứu lỗi thường gặp (Troubleshooting)</h3>
+
+          <details class="faq" open>
+            <summary>1. Gõ <code>python</code> báo lỗi hoặc mở Microsoft Store trên Windows</summary>
+            <p>Hãy tải Python từ <strong>python.org</strong> (bản 3.10–3.12), khi cài nhớ tích ô <strong>"Add python.exe to PATH"</strong>. Sau đó vào <em>Windows Settings → Apps → Advanced app settings → App execution aliases</em> và tắt <code>python.exe</code> / <code>python3.exe</code> của App Installer.</p>
+          </details>
+
+          <details class="faq">
+            <summary>2. Sửa file <code>mcp_config.json</code> nhưng Antigravity chưa hiện tool mới</summary>
+            <p>Kiểm tra cú pháp JSON (lưu ý dấu gạch chéo ngược trên Windows phải viết đôi là <code>\\</code> hoặc dùng <code>/</code>). Sau khi lưu file, mở <strong>Plugins → Installed → MCP Servers</strong> để làm mới, hoặc khởi động lại hoàn toàn Antigravity App.</p>
+          </details>
+
+          <details class="faq">
+            <summary>3. Gọi <code>cad-mcp</code> lần đầu bị chờ lâu hoặc báo lỗi COM</summary>
+            <p>Nếu AutoCAD/ZWCAD chưa mở sẵn, <code>cad-mcp</code> cần ~15–25 giây để khởi động phần mềm. Ngoài ra, hãy đảm bảo Antigravity và AutoCAD chạy ở <strong>cùng mức quyền</strong> (cùng User thường hoặc cùng Run as Administrator) để Windows COM kết nối được.</p>
+          </details>
+
+          <details class="faq">
+            <summary>4. Lỗi font tiếng Việt hoặc UnicodeEncodeError khi Python MCP trả kết quả</summary>
+            <p>Luôn thêm <code>"env": { "PYTHONIOENCODING": "utf-8" }</code> vào cấu hình server trong <code>mcp_config.json</code> và tránh dùng <code>print()</code> trực tiếp ra <code>stdout</code> trong MCP Server chạy chế độ <code>stdio</code> (vì <code>stdout</code> dành riêng cho gói tin JSON-RPC).</p>
+          </details>
+
+          <details class="faq">
+            <summary>5. Báo lỗi không tìm thấy lệnh <code>uvx</code> khi chạy Excel/Word MCP</summary>
+            <p>Cài đặt <code>uv</code> bằng PowerShell: <code>powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"</code>, sau đó mở lại terminal/Antigravity.</p>
+          </details>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
+

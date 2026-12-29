@@ -1,16 +1,17 @@
 const STORAGE_KEY = "ag_mcp_guide_progress_v1";
 const THEME_KEY = "ag_mcp_guide_theme_v1";
+const ENV_REPORT_KEY = "ag_mcp_guide_env_report_v1";
 
 const STATIC_LIBRARIES = [
-  { name: "FastAPI", category: "Web & API", purpose: "Chạy web hướng dẫn này ở chế độ local và tạo API kết nối phần mềm.", pip: "fastapi uvicorn[standard]" },
-  { name: "FastMCP / MCP SDK", category: "MCP Server", purpose: "Tạo MCP Server bằng Python để Google Antigravity gọi tool.", pip: "mcp fastmcp" },
-  { name: "ezdxf", category: "CAD (DXF)", purpose: "Đọc, tạo và chỉnh sửa file bản vẽ .DXF cực nhanh không cần mở AutoCAD.", pip: "ezdxf" },
-  { name: "pywin32 (win32com)", category: "Windows COM / CAD / Office", purpose: "Điều khiển trực tiếp AutoCAD, ZWCAD, Excel, Word, SAP2000, ETABS qua COM API.", pip: "pywin32" },
-  { name: "pyautocad", category: "CAD (AutoCAD)", purpose: "Thư viện gọn nhẹ hỗ trợ vẽ và duyệt đối tượng trên AutoCAD đang mở.", pip: "pyautocad" },
-  { name: "openpyxl", category: "Excel", purpose: "Đọc/ghi file Excel (.xlsx), định dạng ô, công thức và biểu đồ tự động.", pip: "openpyxl" },
-  { name: "xlwings", category: "Excel Live", purpose: "Tương tác trực tiếp với cửa sổ Excel đang mở theo thời gian thực.", pip: "xlwings" },
-  { name: "python-docx", category: "Word", purpose: "Tự động tạo báo cáo Word (.docx), chèn bảng biểu, tiêu đề và hình ảnh.", pip: "python-docx" },
-  { name: "pandas", category: "Xử lý dữ liệu", purpose: "Tổng hợp bảng tính, thống kê khối lượng, lọc dữ liệu trước khi xuất CAD/Excel.", pip: "pandas" },
+  { id: "fastapi", name: "FastAPI", category: "Web & API", purpose: "Chạy web hướng dẫn này ở chế độ local và tạo API kết nối phần mềm.", pip: "fastapi uvicorn[standard]" },
+  { id: "fastmcp", name: "FastMCP / MCP SDK", category: "MCP Server", purpose: "Tạo MCP Server bằng Python để Google Antigravity gọi tool.", pip: "mcp fastmcp" },
+  { id: "ezdxf", name: "ezdxf", category: "CAD (DXF)", purpose: "Đọc, tạo và chỉnh sửa file bản vẽ .DXF cực nhanh không cần mở AutoCAD.", pip: "ezdxf" },
+  { id: "pywin32", name: "pywin32 (win32com)", category: "Windows COM / CAD / Office", purpose: "Điều khiển trực tiếp AutoCAD, ZWCAD, Excel, Word, SAP2000, ETABS qua COM API.", pip: "pywin32" },
+  { id: "pyautocad", name: "pyautocad", category: "CAD (AutoCAD)", purpose: "Thư viện gọn nhẹ hỗ trợ vẽ và duyệt đối tượng trên AutoCAD đang mở.", pip: "pyautocad" },
+  { id: "openpyxl", name: "openpyxl", category: "Excel", purpose: "Đọc/ghi file Excel (.xlsx), định dạng ô, công thức và biểu đồ tự động.", pip: "openpyxl" },
+  { id: "xlwings", name: "xlwings", category: "Excel Live", purpose: "Tương tác trực tiếp với cửa sổ Excel đang mở theo thời gian thực.", pip: "xlwings" },
+  { id: "python-docx", name: "python-docx", category: "Word", purpose: "Tự động tạo báo cáo Word (.docx), chèn bảng biểu, tiêu đề và hình ảnh.", pip: "python-docx" },
+  { id: "pandas", name: "pandas", category: "Xử lý dữ liệu", purpose: "Tổng hợp bảng tính, thống kê khối lượng, lọc dữ liệu trước khi xuất CAD/Excel.", pip: "pandas" },
 ];
 
 let isLocalApiAvailable = false;
@@ -25,6 +26,19 @@ function loadProgress() {
 
 function saveProgress(state) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function loadSavedEnvReport() {
+  try {
+    const raw = localStorage.getItem(ENV_REPORT_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveEnvReport(report) {
+  localStorage.setItem(ENV_REPORT_KEY, JSON.stringify(report));
 }
 
 function updateProgressUI() {
@@ -138,6 +152,144 @@ async function copyTextWithFeedback(btn, text) {
   }
 }
 
+function renderOnlineSyncControls(container, extraHtml = "") {
+  container.style.display = "block";
+  container.innerHTML = `
+    ${extraHtml}
+    <div style="${extraHtml ? "margin-top:12px; padding-top:12px; border-top:1px solid var(--border);" : ""}">
+      <strong>Cập nhật trạng thái máy tính thật lên trang web này (2 bước):</strong><br/>
+      <span style="font-size:13px; opacity:0.9;">Bước 1: Tải &amp; nhấp đúp <code>check_env.bat</code> (file tự quét và tự copy kết quả). Bước 2: Bấm nút <strong>Dán kết quả lên web</strong> hoặc chọn file <code>env_report.json</code>.</span>
+      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:10px; align-items:center;">
+        <button id="btn-download-checker" class="btn btn-sm" type="button">1. Tải check_env.bat (Windows)</button>
+        <button id="btn-paste-report" class="btn btn-secondary btn-sm" type="button">2. Dán kết quả lên web</button>
+        <button id="btn-upload-report" class="btn btn-secondary btn-sm" type="button">Hoặc chọn file env_report.json</button>
+        <input id="input-report-file" type="file" accept=".json,application/json" style="display:none;" />
+      </div>
+    </div>
+  `;
+
+  document.getElementById("btn-download-checker").onclick = downloadWindowsCheckerBat;
+  document.getElementById("btn-paste-report").onclick = pasteEnvReportFromClipboard;
+  const fileInput = document.getElementById("input-report-file");
+  document.getElementById("btn-upload-report").onclick = () => fileInput.click();
+  fileInput.onchange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => applyImportedReportText(String(reader.result || ""));
+    reader.readAsText(file, "utf-8");
+  };
+}
+
+function renderEnvironmentData(env, libs, mode) {
+  const dot = document.getElementById("server-dot");
+  const statusText = document.getElementById("server-status-text");
+  const osSummary = document.getElementById("env-os-summary");
+  const toolsGrid = document.getElementById("env-tools-grid");
+  const mcpStatus = document.getElementById("mcp-config-status");
+  const libSummary = document.getElementById("lib-summary");
+  const libBody = document.getElementById("lib-table-body");
+  const copyMissingBtn = document.getElementById("btn-copy-missing");
+  const badgeEnv = document.getElementById("badge-env");
+
+  dot.className = "dot ok";
+  if (mode === "local") {
+    statusText.textContent = "FastAPI Local đang chạy";
+    if (badgeEnv) badgeEnv.textContent = "Live";
+    osSummary.textContent = `Hệ điều hành: ${env.os} · Python đang chạy server: ${env.python_executable}`;
+  } else {
+    statusText.textContent = "Đã đồng bộ từ máy bạn";
+    if (badgeEnv) badgeEnv.textContent = "Synced";
+    const timeNote = env.scanned_at ? ` · Quét lúc: ${env.scanned_at}` : "";
+    osSummary.textContent = `Kết quả từ máy của bạn (${env.os || "Windows"}) · Python: ${env.python_executable || "—"}${timeNote}`;
+  }
+
+  toolsGrid.innerHTML = (env.tools || [])
+    .map(
+      (t) => `
+    <div class="env-item">
+      <div class="env-item-top">
+        <span class="env-item-name">${t.name}</span>
+        <span class="tag ${t.installed ? "ok" : "warn"}">${t.installed ? "Đã cài" : "Chưa có"}</span>
+      </div>
+      <div class="env-item-ver">${t.version}</div>
+      <div class="env-item-hint">${t.hint || ""}</div>
+    </div>`
+    )
+    .join("");
+
+  let mcpHtml = "";
+  if (env.mcp_config_exists) {
+    mcpStatus.className = "alert ok";
+    const list = (env.mcp_servers_found || []).length
+      ? env.mcp_servers_found.map((s) => `<code>${s}</code>`).join(", ")
+      : "Chưa khai báo server nào";
+    mcpHtml = `<strong>Đã tìm thấy file cấu hình Antigravity MCP:</strong> <code>${env.mcp_config_path}</code><br/>Các MCP Server đang có: ${list}`;
+  } else {
+    mcpStatus.className = "alert warn";
+    mcpHtml = `<strong>Chưa thấy file cấu hình MCP:</strong> <code>${env.mcp_config_path}</code>. Bạn có thể sang Tab 5 để tạo nội dung file này.`;
+  }
+
+  if (mode === "local") {
+    mcpStatus.style.display = "block";
+    mcpStatus.innerHTML = mcpHtml;
+  } else {
+    renderOnlineSyncControls(mcpStatus, mcpHtml);
+  }
+
+  libSummary.textContent = `Đã cài ${libs.installed_count} / ${libs.total} thư viện đề xuất trong môi trường Python của máy bạn.`;
+
+  if (libs.install_missing_cmd) {
+    copyMissingBtn.style.display = "inline-flex";
+    copyMissingBtn.textContent = "Copy lệnh cài thư viện còn thiếu";
+    copyMissingBtn.onclick = () => copyTextWithFeedback(copyMissingBtn, libs.install_missing_cmd);
+  } else {
+    copyMissingBtn.style.display = "none";
+  }
+
+  libBody.innerHTML = (libs.libraries || [])
+    .map(
+      (l) => `
+    <tr>
+      <td><strong>${l.name}</strong></td>
+      <td><span class="tag">${l.category}</span></td>
+      <td><span class="tag ${l.installed ? "ok" : "warn"}">${l.installed ? `v${l.version}` : "Chưa cài"}</span></td>
+      <td>${l.purpose}</td>
+      <td><code>pip install ${l.pip}</code></td>
+    </tr>`
+    )
+    .join("");
+}
+
+function applyImportedReportText(rawText) {
+  try {
+    const cleaned = rawText.trim().replace(/^\uFEFF/, "");
+    const data = JSON.parse(cleaned);
+    if (!data || !data.env || !data.libs) {
+      throw new Error("Invalid report schema");
+    }
+    saveEnvReport(data);
+    renderEnvironmentData(data.env, data.libs, "synced");
+    alert("Đã cập nhật trạng thái máy tính của bạn lên web thành công!");
+  } catch {
+    alert("Nội dung chưa đúng định dạng kết quả từ check_env.bat. Bạn hãy chạy lại check_env.bat rồi bấm Dán kết quả hoặc chọn file env_report.json nhé.");
+  }
+}
+
+async function pasteEnvReportFromClipboard() {
+  try {
+    const text = await navigator.clipboard.readText();
+    if (text && text.trim().startsWith("{")) {
+      applyImportedReportText(text);
+      return;
+    }
+  } catch {
+    // Fallback to prompt if browser blocks clipboard read
+  }
+  const manual = prompt("Dán toàn bộ nội dung JSON từ file env_report.json vào đây:");
+  if (manual) applyImportedReportText(manual);
+}
+
 async function fetchEnvironment() {
   const dot = document.getElementById("server-dot");
   const statusText = document.getElementById("server-status-text");
@@ -160,123 +312,61 @@ async function fetchEnvironment() {
     const env = await envRes.json();
     const libs = await libRes.json();
     isLocalApiAvailable = true;
-
-    dot.className = "dot ok";
-    statusText.textContent = "FastAPI Local đang chạy";
-    if (badgeEnv) badgeEnv.textContent = "Live";
-
-    osSummary.textContent = `Hệ điều hành: ${env.os} · Python đang chạy server: ${env.python_executable}`;
-
-    toolsGrid.innerHTML = env.tools
-      .map(
-        (t) => `
-      <div class="env-item">
-        <div class="env-item-top">
-          <span class="env-item-name">${t.name}</span>
-          <span class="tag ${t.installed ? "ok" : "warn"}">${t.installed ? "Đã cài" : "Chưa có"}</span>
-        </div>
-        <div class="env-item-ver">${t.version}</div>
-        <div class="env-item-hint">${t.hint}</div>
-      </div>`
-      )
-      .join("");
-
-    mcpStatus.style.display = "block";
-    if (env.mcp_config_exists) {
-      mcpStatus.className = "alert ok";
-      const list = env.mcp_servers_found.length
-        ? env.mcp_servers_found.map((s) => `<code>${s}</code>`).join(", ")
-        : "Chưa khai báo server nào";
-      mcpStatus.innerHTML = `<strong>Đã tìm thấy file cấu hình Antigravity MCP:</strong> <code>${env.mcp_config_path}</code><br/>Các MCP Server đang có: ${list}`;
-    } else {
-      mcpStatus.className = "alert warn";
-      mcpStatus.innerHTML = `<strong>Chưa thấy file cấu hình MCP:</strong> <code>${env.mcp_config_path}</code>. Bạn có thể sang Tab 5 để tạo nội dung file này.`;
-    }
-
-    libSummary.textContent = `Đã cài ${libs.installed_count} / ${libs.total} thư viện đề xuất trong môi trường Python hiện tại.`;
-
-    if (libs.install_missing_cmd) {
-      copyMissingBtn.style.display = "inline-flex";
-      copyMissingBtn.textContent = "Copy lệnh cài thư viện còn thiếu";
-      copyMissingBtn.onclick = () => copyTextWithFeedback(copyMissingBtn, libs.install_missing_cmd);
-    } else {
-      copyMissingBtn.style.display = "none";
-    }
-
-    libBody.innerHTML = libs.libraries
-      .map(
-        (l) => `
-      <tr>
-        <td><strong>${l.name}</strong></td>
-        <td><span class="tag">${l.category}</span></td>
-        <td><span class="tag ${l.installed ? "ok" : "warn"}">${l.installed ? `v${l.version}` : "Chưa cài"}</span></td>
-        <td>${l.purpose}</td>
-        <td><code>pip install ${l.pip}</code></td>
-      </tr>`
-      )
-      .join("");
+    renderEnvironmentData(env, libs, "local");
+    return;
   } catch {
     isLocalApiAvailable = false;
-    dot.className = "dot ok";
-    statusText.textContent = "Chế độ Web Online";
-    if (badgeEnv) badgeEnv.textContent = "Online";
-
-    osSummary.textContent = "Bạn đang xem bản Web Online (GitHub Pages). Trình duyệt không tự quét máy cá nhân vì lý do bảo mật; mọi hướng dẫn, checklist, trình tạo MCP JSON và tải file DXF mẫu đều hoạt động đầy đủ!";
-
-    toolsGrid.innerHTML = `
-      <div class="env-item">
-        <div class="env-item-top"><span class="env-item-name">Python 3.10+</span><span class="tag">Khuyên dùng</span></div>
-        <div class="env-item-ver">python.org/downloads</div>
-        <div class="env-item-hint">Tích chọn "Add python.exe to PATH" khi cài trên Windows.</div>
-      </div>
-      <div class="env-item">
-        <div class="env-item-top"><span class="env-item-name">uv (Astral)</span><span class="tag">Khuyên dùng</span></div>
-        <div class="env-item-ver">uvx cho Excel / Word MCP</div>
-        <div class="env-item-hint">Chạy nhanh các MCP Server Python mà không cần cài thủ công.</div>
-      </div>
-      <div class="env-item">
-        <div class="env-item-top"><span class="env-item-name">Google Antigravity</span><span class="tag ok">Bắt buộc</span></div>
-        <div class="env-item-ver">antigravity.google</div>
-        <div class="env-item-hint">Dùng bản Antigravity App, IDE Extension hoặc CLI (agy).</div>
-      </div>
-    `;
-
-    mcpStatus.style.display = "block";
-    mcpStatus.className = "alert";
-    mcpStatus.innerHTML = `
-      <strong>Cách kiểm tra trực tiếp máy tính của bạn (chỉ mất 5 giây):</strong><br/>
-      Vì trình duyệt chặn trang web online tự quét máy tính để bảo mật, bạn chọn 1 trong 2 cách bên dưới để kiểm tra Python, <code>uv</code>, <code>mcp_config.json</code> và toàn bộ thư viện CAD/Office trên máy mình:
-      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:10px;">
-        <button id="btn-download-checker" class="btn btn-sm" type="button">Tải file check_env.bat (Windows)</button>
-        <button id="btn-copy-ps-checker" class="btn btn-secondary btn-sm" type="button">Copy lệnh quét nhanh (PowerShell)</button>
-      </div>
-    `;
-
-    const dlBtn = document.getElementById("btn-download-checker");
-    if (dlBtn) {
-      dlBtn.onclick = downloadWindowsCheckerBat;
-    }
-    const psBtn = document.getElementById("btn-copy-ps-checker");
-    if (psBtn) {
-      psBtn.onclick = () => copyTextWithFeedback(psBtn, buildPowerShellCheckerCmd());
-    }
-
-    libSummary.textContent = "Danh sách các thư viện Python khuyên dùng cho CAD, Excel, Word và MCP (bấm nút bên phải để copy lệnh cài bộ tăng tốc).";
-    copyMissingBtn.style.display = "inline-flex";
-    copyMissingBtn.textContent = "Copy lệnh cài bộ tăng tốc (CAD + Office)";
-    copyMissingBtn.onclick = () => copyTextWithFeedback(copyMissingBtn, "pip install ezdxf openpyxl python-docx pandas");
-
-    libBody.innerHTML = STATIC_LIBRARIES.map(
-      (l) => `
-      <tr>
-        <td><strong>${l.name}</strong></td>
-        <td><span class="tag">${l.category}</span></td>
-        <td><span class="tag">Tham khảo</span></td>
-        <td>${l.purpose}</td>
-        <td><code>pip install ${l.pip}</code></td>
-      </tr>`
-    ).join("");
   }
+
+  // If user previously synced a check_env.bat report in this browser, render it!
+  const savedReport = loadSavedEnvReport();
+  if (savedReport && savedReport.env && savedReport.libs) {
+    renderEnvironmentData(savedReport.env, savedReport.libs, "synced");
+    return;
+  }
+
+  dot.className = "dot ok";
+  statusText.textContent = "Chế độ Web Online";
+  if (badgeEnv) badgeEnv.textContent = "Online";
+
+  osSummary.textContent = "Bạn đang xem bản Web Online (GitHub Pages). Làm theo 2 bước bên dưới để quét và hiển thị trực tiếp trạng thái máy tính của bạn ngay trên trang web này!";
+
+  toolsGrid.innerHTML = `
+    <div class="env-item">
+      <div class="env-item-top"><span class="env-item-name">Python 3.10+</span><span class="tag">Khuyên dùng</span></div>
+      <div class="env-item-ver">python.org/downloads</div>
+      <div class="env-item-hint">Tích chọn "Add python.exe to PATH" khi cài trên Windows.</div>
+    </div>
+    <div class="env-item">
+      <div class="env-item-top"><span class="env-item-name">uv (Astral)</span><span class="tag">Khuyên dùng</span></div>
+      <div class="env-item-ver">uvx cho Excel / Word MCP</div>
+      <div class="env-item-hint">Chạy nhanh các MCP Server Python mà không cần cài thủ công.</div>
+    </div>
+    <div class="env-item">
+      <div class="env-item-top"><span class="env-item-name">Google Antigravity</span><span class="tag ok">Bắt buộc</span></div>
+      <div class="env-item-ver">antigravity.google</div>
+      <div class="env-item-hint">Dùng bản Antigravity App, IDE Extension hoặc CLI (agy).</div>
+    </div>
+  `;
+
+  mcpStatus.className = "alert";
+  renderOnlineSyncControls(mcpStatus);
+
+  libSummary.textContent = "Danh sách các thư viện Python khuyên dùng (sau khi nạp kết quả từ check_env.bat, cột Trạng thái sẽ tự chuyển sang Đã cài / Chưa cài theo máy của bạn).";
+  copyMissingBtn.style.display = "inline-flex";
+  copyMissingBtn.textContent = "Copy lệnh cài bộ tăng tốc (CAD + Office)";
+  copyMissingBtn.onclick = () => copyTextWithFeedback(copyMissingBtn, "pip install ezdxf openpyxl python-docx pandas");
+
+  libBody.innerHTML = STATIC_LIBRARIES.map(
+    (l) => `
+    <tr>
+      <td><strong>${l.name}</strong></td>
+      <td><span class="tag">${l.category}</span></td>
+      <td><span class="tag">Chưa quét</span></td>
+      <td>${l.purpose}</td>
+      <td><code>pip install ${l.pip}</code></td>
+    </tr>`
+  ).join("");
 }
 
 function buildBrowserDxf(width, height, label) {
@@ -290,14 +380,11 @@ function buildBrowserDxf(width, height, label) {
   const lines = [
     "0", "SECTION",
     "2", "ENTITIES",
-    // 4 edges of rectangle
     "0", "LINE", "8", "KHUNG_BAO", "62", "3", "10", "0", "20", "0", "11", String(width), "21", "0",
     "0", "LINE", "8", "KHUNG_BAO", "62", "3", "10", String(width), "20", "0", "11", String(width), "21", String(height),
     "0", "LINE", "8", "KHUNG_BAO", "62", "3", "10", String(width), "20", String(height), "11", "0", "21", String(height),
     "0", "LINE", "8", "KHUNG_BAO", "62", "3", "10", "0", "20", String(height), "11", "0", "21", "0",
-    // Center circle
     "0", "CIRCLE", "8", "KHUNG_BAO", "62", "3", "10", String(cx), "20", String(cy), "40", String(r),
-    // Label text
     "0", "TEXT", "8", "CHU_THICH", "62", "2", "10", String(tx), "20", String(ty), "40", String(th), "1", label,
     "0", "ENDSEC",
     "0", "EOF",
@@ -350,7 +437,6 @@ function initDxfTest() {
       }
     }
 
-    // Browser-side DXF download (works on GitHub Pages with zero backend!)
     const dxfContent = buildBrowserDxf(width, height, label);
     const blob = new Blob([dxfContent], { type: "application/dxf" });
     const url = URL.createObjectURL(blob);
@@ -445,7 +531,7 @@ function initMcpGenerator() {
           return;
         }
       } catch {
-        // Fallback to client-side generator
+        // Fallback
       }
     }
 
@@ -458,48 +544,92 @@ function initMcpGenerator() {
   btn.addEventListener("click", generate);
 }
 
-function buildPowerShellCheckerCmd() {
-  return [
-    "$py = if (Get-Command py -ErrorAction SilentlyContinue) { 'py -3' } elseif (Get-Command python -ErrorAction SilentlyContinue) { 'python' } else { $null };",
-    "Write-Host '=== KIEM TRA MOI TRUONG ANTIGRAVITY & PYTHON ===' -ForegroundColor Cyan;",
-    "foreach ($t in @('py','python','uv','node','git','agy')) { $c = Get-Command $t -ErrorAction SilentlyContinue; Write-Host ('- ' + $t.PadRight(8) + ': ' + $(if($c){'OK ('+$c.Source+')'}else{'Chua co'})) };",
-    "$cfg = Join-Path $env:USERPROFILE '.gemini\\antigravity\\mcp_config.json'; Write-Host ('- MCP cfg : ' + $(if(Test-Path $cfg){'DA CO ('+$cfg+')'}else{'Chua tao'}));",
-    "if ($py) { Write-Host '--- Thu vien Python ---' -ForegroundColor Yellow; Invoke-Expression ($py + ' -c \"import importlib.metadata as m; libs=[''fastapi'',''mcp'',''fastmcp'',''ezdxf'',''pywin32'',''pyautocad'',''openpyxl'',''xlwings'',''python-docx'',''pandas'']; [print(f''- {x:12}: '' + (m.version(x) if x in [d.metadata[''Name''].lower() for d in m.distributions() if d.metadata[''Name'']] else ''Chua cai'')) for x in libs]\"') } else { Write-Host 'Chua cai Python 3!' -ForegroundColor Red }",
-  ].join(" ");
-}
-
 function downloadWindowsCheckerBat() {
+  const pyCode = [
+    "import importlib.metadata, json, platform, shutil, subprocess, sys, datetime",
+    "from pathlib import Path",
+    "def rv(cmd):",
+    "  try:",
+    "    r = subprocess.run(cmd, capture_output=True, text=True, timeout=4)",
+    "    if r.returncode == 0:",
+    "      out = (r.stdout or r.stderr).strip().splitlines()",
+    "      return out[0] if out else 'Installed'",
+    "  except Exception: pass",
+    "  return None",
+    "home = Path.home()",
+    "cfg = home / '.gemini' / 'antigravity' / 'mcp_config.json'",
+    "servers = []",
+    "if cfg.exists():",
+    "  try:",
+    "    d = json.loads(cfg.read_text(encoding='utf-8'))",
+    "    if isinstance(d, dict) and isinstance(d.get('mcpServers'), dict): servers = list(d['mcpServers'].keys())",
+    "  except Exception: pass",
+    "tools = [",
+    "  {'name':'Python','installed':True,'version':platform.python_version(),'hint':'Can Python 3.10+ de chay FastAPI, FastMCP va thu vien CAD/Office.'},",
+    "  {'name':'pip','installed':rv([sys.executable,'-m','pip','--version']) is not None,'version':rv([sys.executable,'-m','pip','--version']) or 'Chua tim thay','hint':'Trinh cai dat thu vien Python.'},",
+    "  {'name':'uv (Astral)','installed':shutil.which('uv') is not None,'version':rv(['uv','--version']) or 'Chua cai dat','hint':'Chay nhanh MCP Server Python (uvx).'},",
+    "  {'name':'Node.js','installed':shutil.which('node') is not None,'version':rv(['node','--version']) or 'Chua cai dat','hint':'Can cho MCP Server Node/TypeScript (npx).'},",
+    "  {'name':'Git','installed':shutil.which('git') is not None,'version':rv(['git','--version']) or 'Chua cai dat','hint':'Quan ly ma nguon va tai repo GitHub.'},",
+    "  {'name':'Antigravity CLI (agy)','installed':shutil.which('agy') is not None,'version':rv(['agy','--version']) or 'Chua cai / khong bat buoc','hint':'Giao dien dong lenh nhe cua Google Antigravity.'}",
+    "]",
+    "tracked = [",
+    "  ('fastapi','FastAPI','Web & API','fastapi uvicorn[standard]',['fastapi'],'Chay web huong dan o che do local va tao API ket noi phan mem.'),",
+    "  ('fastmcp','FastMCP / MCP SDK','MCP Server','mcp fastmcp',['fastmcp','mcp'],'Tao MCP Server bang Python de Google Antigravity goi tool.'),",
+    "  ('ezdxf','ezdxf','CAD (DXF)','ezdxf',['ezdxf'],'Doc, tao va sua file ban ve .DXF cuc nhanh khong can mo AutoCAD.'),",
+    "  ('pywin32','pywin32 (win32com)','Windows COM / CAD / Office','pywin32',['pywin32'],'Dieu khien truc tiep AutoCAD, ZWCAD, Excel, Word, SAP2000, ETABS.'),",
+    "  ('pyautocad','pyautocad','CAD (AutoCAD)','pyautocad',['pyautocad'],'Thu vien gon nhe ve va duyet doi tuong tren AutoCAD dang mo.'),",
+    "  ('openpyxl','openpyxl','Excel','openpyxl',['openpyxl'],'Doc/ghi file Excel (.xlsx), cong thuc va bieu do tu dong.'),",
+    "  ('xlwings','xlwings','Excel Live','xlwings',['xlwings'],'Tuong tac truc tiep voi cua so Excel dang mo theo thoi gian thuc.'),",
+    "  ('python-docx','python-docx','Word','python-docx',['python-docx'],'Tu dong tao bao cao Word (.docx), chen bang bieu va hinh anh.'),",
+    "  ('pandas','pandas','Xu ly du lieu','pandas',['pandas'],'Tong hop bang tinh, thong ke khoi luong truoc khi xuat CAD/Excel.')",
+    "]",
+    "libs, missing = [], []",
+    "for lid, name, cat, pip_cmd, dists, purpose in tracked:",
+    "  ver = None",
+    "  for dn in dists:",
+    "    try: ver = importlib.metadata.version(dn); break",
+    "    except Exception: pass",
+    "  inst = ver is not None",
+    "  if not inst: missing.append(pip_cmd)",
+    "  libs.append({'id':lid,'name':name,'category':cat,'purpose':purpose,'pip':pip_cmd,'installed':inst,'version':ver or 'Chua cai'})",
+    "report = {",
+    "  'env': {'os': f'{platform.system()} {platform.release()} ({platform.machine()})', 'python_executable': sys.executable, 'mcp_config_path': str(cfg), 'mcp_config_exists': cfg.exists(), 'mcp_servers_found': servers, 'tools': tools, 'scanned_at': datetime.datetime.now().strftime('%H:%M:%S %d/%m/%Y')},",
+    "  'libs': {'total': len(libs), 'installed_count': sum(1 for x in libs if x['installed']), 'libraries': libs, 'install_missing_cmd': ('pip install ' + ' '.join(missing)) if missing else ''}",
+    "}",
+    "out_text = json.dumps(report, ensure_ascii=False, indent=2)",
+    "Path('env_report.json').write_text(out_text, encoding='utf-8')",
+    "print('Da tao thanh cong env_report.json!')",
+  ].join("\n");
+
+  const b64Py = btoa(unescape(encodeURIComponent(pyCode)));
+
   const batLines = [
     "@echo off",
     "chcp 65001 >nul",
-    "title Kiem tra moi truong Antigravity & Python MCP",
+    "cd /d \"%~dp0\"",
+    "title Quet moi truong Antigravity & Python",
     "echo ============================================================",
-    "echo   KIEM TRA MOI TRUONG GOOGLE ANTIGRAVITY ^& PYTHON MCP",
+    "echo   DANG QUET MOI TRUONG MAY TINH DE CAP NHAT LEN WEB...",
     "echo ============================================================",
-    "echo.",
     'set "PY_CMD="',
     'py -3 --version >nul 2>&1 && set "PY_CMD=py -3"',
     'if not defined PY_CMD python --version >nul 2>&1 && set "PY_CMD=python"',
-    "echo [1] Cong cu he thong:",
-    'if defined PY_CMD (echo   - Python : DA CAI ^(%PY_CMD%^)) else (echo   - Python : CHUA CAI - Tai tai https://python.org)',
-    'where uv >nul 2>&1 && (echo   - uv     : DA CAI) || (echo   - uv     : Chua cai)',
-    'where node >nul 2>&1 && (echo   - NodeJS : DA CAI) || (echo   - NodeJS : Chua cai)',
-    'where git >nul 2>&1 && (echo   - Git    : DA CAI) || (echo   - Git    : Chua cai)',
-    'where agy >nul 2>&1 && (echo   - agy CLI: DA CAI) || (echo   - agy CLI: Chua cai / khong bat buoc)',
+    'if not defined PY_CMD (',
+    "  echo [LOI] Khong tim thay Python 3 tren may. Hay cai Python tu https://python.org",
+    "  pause",
+    "  exit /b 1",
+    ")",
+    `%PY_CMD% -c "import base64; exec(base64.b64decode('${b64Py}').decode('utf-8'))"`,
+    'if exist "env_report.json" (',
+    '  type "env_report.json" | clip',
+    "  echo.",
+    "  echo [THANH CONG] Ket qua da duoc COPY SAN vao Clipboard va luu tai env_report.json!",
+    "  echo Bay gio ban quay lai trang web va bam nut [2. Dan ket qua len web] la xong.",
+    ")",
     "echo.",
-    "echo [2] File cau hinh Antigravity MCP:",
-    'set "MCP_CFG=%USERPROFILE%\\.gemini\\antigravity\\mcp_config.json"',
-    'if exist "%MCP_CFG%" (echo   - DA CO: %MCP_CFG%) else (echo   - CHUA CO: %MCP_CFG%)',
-    "echo.",
-    "echo [3] Thu vien Python (CAD / Office / MCP):",
-    'if defined PY_CMD (%PY_CMD% -c "import importlib.metadata as m; installed={d.metadata[\'Name\'].lower(): d.version for d in m.distributions() if d.metadata[\'Name\']}; libs=[\'fastapi\',\'mcp\',\'fastmcp\',\'ezdxf\',\'pywin32\',\'pyautocad\',\'openpyxl\',\'xlwings\',\'python-docx\',\'pandas\']; [print(f\'  - {x:12}: \' + (f\'v{installed[x]}\' if x in installed else \'Chua cai\')) for x in libs]") else (echo   Khong the kiem tra vi chua co Python.)',
-    "echo.",
-    "echo ============================================================",
-    "echo Goi y cai nhanh bo tang toc CAD + Office:",
-    "echo   pip install ezdxf openpyxl python-docx pandas",
-    "echo ============================================================",
     "pause",
   ];
+
   const blob = new Blob([batLines.join("\r\n") + "\r\n"], { type: "text/plain;charset=utf-8" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");

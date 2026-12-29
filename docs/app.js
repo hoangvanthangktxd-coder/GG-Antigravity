@@ -255,7 +255,7 @@ function renderEnvironmentData(env, libs, mode) {
       <td><span class="tag">${l.category}</span></td>
       <td><span class="tag ${l.installed ? "ok" : "warn"}">${l.installed ? `v${l.version}` : "Chưa cài"}</span></td>
       <td>${l.purpose}</td>
-      <td><code>pip install ${l.pip}</code></td>
+      <td><code>py -m pip install ${l.pip}</code></td>
     </tr>`
     )
     .join("");
@@ -355,7 +355,7 @@ async function fetchEnvironment() {
   libSummary.textContent = "Danh sách các thư viện Python khuyên dùng (sau khi nạp kết quả từ check_env.bat, cột Trạng thái sẽ tự chuyển sang Đã cài / Chưa cài theo máy của bạn).";
   copyMissingBtn.style.display = "inline-flex";
   copyMissingBtn.textContent = "Copy lệnh cài bộ tăng tốc (CAD + Office)";
-  copyMissingBtn.onclick = () => copyTextWithFeedback(copyMissingBtn, "pip install ezdxf openpyxl python-docx pandas");
+  copyMissingBtn.onclick = () => copyTextWithFeedback(copyMissingBtn, "py -m pip install ezdxf openpyxl python-docx pandas");
 
   libBody.innerHTML = STATIC_LIBRARIES.map(
     (l) => `
@@ -364,7 +364,7 @@ async function fetchEnvironment() {
       <td><span class="tag">${l.category}</span></td>
       <td><span class="tag">Chưa quét</span></td>
       <td>${l.purpose}</td>
-      <td><code>pip install ${l.pip}</code></td>
+      <td><code>py -m pip install ${l.pip}</code></td>
     </tr>`
   ).join("");
 }
@@ -592,9 +592,10 @@ function downloadWindowsCheckerBat() {
     "  inst = ver is not None",
     "  if not inst: missing.append(pip_cmd)",
     "  libs.append({'id':lid,'name':name,'category':cat,'purpose':purpose,'pip':pip_cmd,'installed':inst,'version':ver or 'Chua cai'})",
+    "pip_prefix = 'py -m pip install ' if shutil.which('py') else f'\"{sys.executable}\" -m pip install '",
     "report = {",
     "  'env': {'os': f'{platform.system()} {platform.release()} ({platform.machine()})', 'python_executable': sys.executable, 'mcp_config_path': str(cfg), 'mcp_config_exists': cfg.exists(), 'mcp_servers_found': servers, 'tools': tools, 'scanned_at': datetime.datetime.now().strftime('%H:%M:%S %d/%m/%Y')},",
-    "  'libs': {'total': len(libs), 'installed_count': sum(1 for x in libs if x['installed']), 'libraries': libs, 'install_missing_cmd': ('pip install ' + ' '.join(missing)) if missing else ''}",
+    "  'libs': {'total': len(libs), 'installed_count': sum(1 for x in libs if x['installed']), 'libraries': libs, 'install_missing_cmd': (pip_prefix + ' '.join(missing)) if missing else ''}",
     "}",
     "out_text = json.dumps(report, ensure_ascii=False, indent=2)",
     "Path('env_report.json').write_text(out_text, encoding='utf-8')",
@@ -612,8 +613,9 @@ function downloadWindowsCheckerBat() {
     "echo   DANG QUET MOI TRUONG MAY TINH DE CAP NHAT LEN WEB...",
     "echo ============================================================",
     'set "PY_CMD="',
-    'py -3 --version >nul 2>&1 && set "PY_CMD=py -3"',
-    'if not defined PY_CMD python --version >nul 2>&1 && set "PY_CMD=python"',
+    'py -3 -c "import sys" >nul 2>&1 && set "PY_CMD=py -3"',
+    'if not defined PY_CMD py -c "import sys" >nul 2>&1 && set "PY_CMD=py"',
+    'if not defined PY_CMD python -c "import sys" >nul 2>&1 && set "PY_CMD=python"',
     'if not defined PY_CMD (',
     "  echo [LOI] Khong tim thay Python 3 tren may. Hay cai Python tu https://python.org",
     "  pause",

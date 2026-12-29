@@ -243,7 +243,23 @@ async function fetchEnvironment() {
 
     mcpStatus.style.display = "block";
     mcpStatus.className = "alert";
-    mcpStatus.innerHTML = `<strong>Mẹo:</strong> Nếu muốn bật chức năng <em>quét tự động máy tính của bạn</em>, hãy tải repo này về và nhấp đúp <code>run.bat</code> để chạy bản FastAPI local.`;
+    mcpStatus.innerHTML = `
+      <strong>Cách kiểm tra trực tiếp máy tính của bạn (chỉ mất 5 giây):</strong><br/>
+      Vì trình duyệt chặn trang web online tự quét máy tính để bảo mật, bạn chọn 1 trong 2 cách bên dưới để kiểm tra Python, <code>uv</code>, <code>mcp_config.json</code> và toàn bộ thư viện CAD/Office trên máy mình:
+      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:10px;">
+        <button id="btn-download-checker" class="btn btn-sm" type="button">Tải file check_env.bat (Windows)</button>
+        <button id="btn-copy-ps-checker" class="btn btn-secondary btn-sm" type="button">Copy lệnh quét nhanh (PowerShell)</button>
+      </div>
+    `;
+
+    const dlBtn = document.getElementById("btn-download-checker");
+    if (dlBtn) {
+      dlBtn.onclick = downloadWindowsCheckerBat;
+    }
+    const psBtn = document.getElementById("btn-copy-ps-checker");
+    if (psBtn) {
+      psBtn.onclick = () => copyTextWithFeedback(psBtn, buildPowerShellCheckerCmd());
+    }
 
     libSummary.textContent = "Danh sách các thư viện Python khuyên dùng cho CAD, Excel, Word và MCP (bấm nút bên phải để copy lệnh cài bộ tăng tốc).";
     copyMissingBtn.style.display = "inline-flex";
@@ -442,6 +458,59 @@ function initMcpGenerator() {
   btn.addEventListener("click", generate);
 }
 
+function buildPowerShellCheckerCmd() {
+  return [
+    "$py = if (Get-Command py -ErrorAction SilentlyContinue) { 'py -3' } elseif (Get-Command python -ErrorAction SilentlyContinue) { 'python' } else { $null };",
+    "Write-Host '=== KIEM TRA MOI TRUONG ANTIGRAVITY & PYTHON ===' -ForegroundColor Cyan;",
+    "foreach ($t in @('py','python','uv','node','git','agy')) { $c = Get-Command $t -ErrorAction SilentlyContinue; Write-Host ('- ' + $t.PadRight(8) + ': ' + $(if($c){'OK ('+$c.Source+')'}else{'Chua co'})) };",
+    "$cfg = Join-Path $env:USERPROFILE '.gemini\\antigravity\\mcp_config.json'; Write-Host ('- MCP cfg : ' + $(if(Test-Path $cfg){'DA CO ('+$cfg+')'}else{'Chua tao'}));",
+    "if ($py) { Write-Host '--- Thu vien Python ---' -ForegroundColor Yellow; Invoke-Expression ($py + ' -c \"import importlib.metadata as m; libs=[''fastapi'',''mcp'',''fastmcp'',''ezdxf'',''pywin32'',''pyautocad'',''openpyxl'',''xlwings'',''python-docx'',''pandas'']; [print(f''- {x:12}: '' + (m.version(x) if x in [d.metadata[''Name''].lower() for d in m.distributions() if d.metadata[''Name'']] else ''Chua cai'')) for x in libs]\"') } else { Write-Host 'Chua cai Python 3!' -ForegroundColor Red }",
+  ].join(" ");
+}
+
+function downloadWindowsCheckerBat() {
+  const batLines = [
+    "@echo off",
+    "chcp 65001 >nul",
+    "title Kiem tra moi truong Antigravity & Python MCP",
+    "echo ============================================================",
+    "echo   KIEM TRA MOI TRUONG GOOGLE ANTIGRAVITY ^& PYTHON MCP",
+    "echo ============================================================",
+    "echo.",
+    'set "PY_CMD="',
+    'py -3 --version >nul 2>&1 && set "PY_CMD=py -3"',
+    'if not defined PY_CMD python --version >nul 2>&1 && set "PY_CMD=python"',
+    "echo [1] Cong cu he thong:",
+    'if defined PY_CMD (echo   - Python : DA CAI ^(%PY_CMD%^)) else (echo   - Python : CHUA CAI - Tai tai https://python.org)',
+    'where uv >nul 2>&1 && (echo   - uv     : DA CAI) || (echo   - uv     : Chua cai)',
+    'where node >nul 2>&1 && (echo   - NodeJS : DA CAI) || (echo   - NodeJS : Chua cai)',
+    'where git >nul 2>&1 && (echo   - Git    : DA CAI) || (echo   - Git    : Chua cai)',
+    'where agy >nul 2>&1 && (echo   - agy CLI: DA CAI) || (echo   - agy CLI: Chua cai / khong bat buoc)',
+    "echo.",
+    "echo [2] File cau hinh Antigravity MCP:",
+    'set "MCP_CFG=%USERPROFILE%\\.gemini\\antigravity\\mcp_config.json"',
+    'if exist "%MCP_CFG%" (echo   - DA CO: %MCP_CFG%) else (echo   - CHUA CO: %MCP_CFG%)',
+    "echo.",
+    "echo [3] Thu vien Python (CAD / Office / MCP):",
+    'if defined PY_CMD (%PY_CMD% -c "import importlib.metadata as m; installed={d.metadata[\'Name\'].lower(): d.version for d in m.distributions() if d.metadata[\'Name\']}; libs=[\'fastapi\',\'mcp\',\'fastmcp\',\'ezdxf\',\'pywin32\',\'pyautocad\',\'openpyxl\',\'xlwings\',\'python-docx\',\'pandas\']; [print(f\'  - {x:12}: \' + (f\'v{installed[x]}\' if x in installed else \'Chua cai\')) for x in libs]") else (echo   Khong the kiem tra vi chua co Python.)',
+    "echo.",
+    "echo ============================================================",
+    "echo Goi y cai nhanh bo tang toc CAD + Office:",
+    "echo   pip install ezdxf openpyxl python-docx pandas",
+    "echo ============================================================",
+    "pause",
+  ];
+  const blob = new Blob([batLines.join("\r\n") + "\r\n"], { type: "text/plain;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "check_env.bat";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   initTabs();
   initChecklist();
@@ -451,5 +520,15 @@ document.addEventListener("DOMContentLoaded", () => {
   initMcpGenerator();
   fetchEnvironment();
 
-  document.getElementById("btn-refresh-env").addEventListener("click", fetchEnvironment);
+  document.getElementById("btn-refresh-env").addEventListener("click", async () => {
+    await fetchEnvironment();
+    if (!isLocalApiAvailable) {
+      const box = document.getElementById("mcp-config-status");
+      if (box) {
+        box.scrollIntoView({ behavior: "smooth", block: "center" });
+        box.style.outline = "2px solid var(--primary)";
+        setTimeout(() => (box.style.outline = "none"), 1800);
+      }
+    }
+  });
 });

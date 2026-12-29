@@ -151,6 +151,13 @@ def check_environment() -> dict[str, Any]:
         except Exception:
             pass
 
+    uv_bin = shutil.which("uv")
+    if not uv_bin:
+        for cand in (home / ".local" / "bin" / "uv.exe", home / ".cargo" / "bin" / "uv.exe"):
+            if cand.exists():
+                uv_bin = str(cand)
+                break
+
     tools = [
         {
             "name": "Python",
@@ -168,9 +175,9 @@ def check_environment() -> dict[str, Any]:
         },
         {
             "name": "uv (Astral)",
-            "installed": shutil.which("uv") is not None,
-            "version": _run_version(["uv", "--version"]) or "Chưa cài đặt",
-            "path": shutil.which("uv") or "—",
+            "installed": uv_bin is not None,
+            "version": (_run_version([uv_bin, "--version"]) if uv_bin else None) or "Chưa cài đặt",
+            "path": uv_bin or "—",
             "hint": "Khuyên dùng để chạy nhanh các MCP Server Python (uvx).",
         },
         {
